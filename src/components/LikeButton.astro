@@ -1,0 +1,96 @@
+---
+const { slug } = Astro.props;
+---
+<button id="like-btn" data-slug={slug} class="like-btn">
+  👍 <span id="like-count">…</span>
+</button>
+
+<style>
+  .like-btn {
+    font: inherit;
+    padding: 0.4em 0.9em;
+    border-radius: 6px;
+    border: 1px solid currentColor;
+    background: transparent;
+    cursor: pointer;
+  }
+  .like-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+  type LikeResponse = {
+    likes: number;
+    userLikes: number;
+    capped?: boolean;
+  };
+
+  document.addEventListener("astro:page-load", () => {
+    const btn = document.getElementById("like-btn") as HTMLButtonElement | null;
+    const countEl = document.getElementById("like-count");
+    if (!btn || !countEl) return;
+
+    const slug = btn.dataset.slug!;
+    const MAX = 16;
+
+    let userLikes = 0;
+    let loaded = false;
+
+    function render(total: number) {
+      countEl!.textContent = String(total);
+      btn!.disabled = loaded && userLikes >= MAX;
+      btn!.title = btn!.disabled ? "You've used all your likes" : "";
+    }
+
+    async function load(retries = 2): Promise<void> {
+      try {
+        const res = await fetch(`/api/like/${encodeURIComponent(slug)}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as LikeResponse;
+        if (typeof data.likes !== "number" || typeof data.userLikes !== "number") {
+          throw new Error("bad payload");
+        }
+        userLikes = data.userLikes;
+        loaded = true;
+        render(data.likes);
+      } catch {
+        if (retries > 0) return load(retries - 1);
+        countEl!.textContent = "?";
+        btn!.disabled = false;
+        btn!.title = "Couldn't load likes — click to retry";
+      }
+    }
+
+    btn.addEventListener("click", async () => {
+      if (!loaded) {
+        btn.disabled = true;
+        await load();
+        return;
+      }
+      if (userLikes >= MAX) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/like/${encodeURIComponent(slug)}`, {
+          method: "POST",
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as LikeResponse;
+        if (typeof data.likes !== "number" || typeof data.userLikes !== "number") {
+          throw new Error("bad payload");
+        }
+        userLikes = data.userLikes;
+        render(data.likes);
+      } catch {
+        btn.disabled = false;
+        btn.title = "Couldn't register like — try again";
+      }
+    });
+
+    load();
+  });
+</script>

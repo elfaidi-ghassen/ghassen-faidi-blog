@@ -13,11 +13,13 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
     "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.1.18",
+    "@upstash/redis": "^1.41.1",
     "astro": "^7.4.14",
     "dayjs": "^1.11.19",
     "lodash.kebabcase": "^4.1.1",
