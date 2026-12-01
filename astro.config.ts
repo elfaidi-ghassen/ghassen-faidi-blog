@@ -70,26 +70,22 @@ export default defineConfig({
     },
   },
 
-  experimental: {
-    preserveScriptOrder: true,
-    fonts: [
-      {
-        name: "Google Sans Code",
-        cssVariable: "--font-google-sans-code",
-        provider: fontProviders.google(),
-        fallbacks: ["monospace"],
-        weights: [300, 400, 500, 600, 700],
-        styles: ["normal", "italic"],
-      },
-      {
-        name: "Montserrat",
-        cssVariable: "--font-google-montserrat",
-        provider: fontProviders.google(),
-        weights: [300, 400, 500, 600, 700],
-        fallbacks: ["sans-serif"],
-        styles: ["normal", "italic"],
-    },
-    ],
+  fonts: [
+  {
+    name: "Google Sans Code",
+    cssVariable: "--font-google-sans-code",
+    provider: fontProviders.google(),
+    fallbacks: ["monospace"],
+    weights: [300, 400, 500, 600, 700],
+    styles: ["normal", "italic"],
   },
-
+  {
+    name: "Montserrat",
+    cssVariable: "--font-google-montserrat",
+    provider: fontProviders.google(),
+    fallbacks: ["sans-serif"],
+    weights: [300, 400, 500, 600, 700],
+    styles: ["normal", "italic"],
+  },
+],
 });
